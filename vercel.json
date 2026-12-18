@@ -1,0 +1,1 @@
+{"$schema": "https://openapi.vercel.sh/vercel.json", "buildCommand": "python3 scripts/generate-icons.py && cp alimentos.json public/alimentos.json", "framework": null, "outputDirectory": "public"}

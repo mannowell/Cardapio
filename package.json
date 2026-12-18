@@ -1,21 +1,31 @@
 {
-  "name": "cardapio",
-  "version": "1.0.0",
-  "description": "API REST para planejamento de refeições com cálculo nutricional automático",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js"
-  },
-  "keywords": ["api", "refeicoes", "nutricao", "cardapio"],
   "author": "Wellison Oliveira (mannowell)",
-  "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "sqlite3": "^5.1.7"
+    "express": "^4.21.2"
   },
+  "description": "Planeamento de refeições com cálculo de calorias/custo: web + PWA e API REST (Express + SQLite)",
   "devDependencies": {
     "nodemon": "^3.1.9"
-  }
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "keywords": [
+    "api",
+    "refeicoes",
+    "nutricao",
+    "cardapio",
+    "pwa"
+  ],
+  "license": "MIT",
+  "main": "index.js",
+  "name": "cardapio",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "icons": "python3 scripts/generate-icons.py",
+    "start": "node index.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "version": "1.1.0"
 }

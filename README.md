@@ -1,136 +1,112 @@
-# Cardapio
+# Cardápio
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-5.1-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+Planeamento de refeições com cálculo automático de calorias e custo:
+**web + PWA instalável** e **API REST** (Express + SQLite).
 
-API REST for meal planning with automatic nutritional calculation.
+## Os dois modos (sem fingir)
 
-## Features
+| Modo | Onde corre | Onde ficam as refeições |
+|------|-----------|-------------------------|
+| **API ligada** | `npm start` local ou na VM | SQLite (`database.db`), via `/api/refeicoes` |
+| **Publicado estático** | Vercel (plano gratuito) | Só no dispositivo (`localStorage`) — a API/SQLite não corre em hosting estático |
 
-- Full CRUD for meals (create, read, update, delete)
-- Automatic calorie and cost calculation based on food database
-- Weekly meal planning by day and meal type
-- Optional custom schedule per meal
-- SQLite storage (no external database server required)
+A página deteta a API (`/api/health`) e **declara o modo no topo**. No modo
+estático o cálculo é local, a partir do mesmo `alimentos.json` — uma só fonte
+de valores para API e frontend (`public/js/nutricao.js`).
 
-## Tech Stack
+## A base de alimentos — pequena e assumida
 
-- [Node.js](https://nodejs.org/) 18+ - JavaScript runtime
-- [Express](https://expressjs.com/) 4.21 - Web framework
-- [SQLite3](https://www.sqlite.org/) 5.1 - Embedded database
-- [CORS](https://github.com/expressjs/cors) 2.8 - Cross-origin middleware
+`alimentos.json` tem **15 alimentos** (pão, fiambre, queijo, iogurte, cereais,
+frutas, café, ovo, carne moída, frango, arroz, feijão, salada, tortilha,
+hambúrguer), com calorias e custo **por porção**.
 
-## Prerequisites
+- São **estimativas do projeto original, sem fonte nutricional citada**.
+  Servem para planear; não são aconselhamento nutricional nem preços reais.
+- **Alimento fora da base não é ignorado em silêncio:** a API responde
+  `422` com a lista dos desconhecidos e **não guarda nada**; a UI só oferece
+  os alimentos da base.
+- Acentos e maiúsculas não importam: `feijao`, `Feijão` e `FEIJÃO` contam igual.
+- Repetições contam por porção: `ovo, ovo` = 2 porções.
 
-- Node.js 18+
-- npm 9+
+Para expandir a base, edita `alimentos.json` — de preferência com valores de
+uma fonte pública citada aqui.
 
-## Installation
+## Correr localmente (web + API)
+
+Requer Node.js **22.5+** (usa o `node:sqlite` incorporado; sem módulos nativos).
 
 ```bash
 git clone https://github.com/mannowell/Cardapio.git
 cd Cardapio
 npm install
+npm run icons   # gera os ícones PWA em public/icons/
+npm start       # http://localhost:3000  (PORT=8080 npm start para outra porta)
 ```
 
-## Usage
+No iPhone: abrir o endereço no Safari → **Partilhar → Adicionar ao ecrã
+principal**. Abre em ecrã cheio como app.
+
+## API
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET` | `/api/health` | Estado e nº de alimentos |
+| `GET` | `/api/alimentos` | Base de alimentos |
+| `POST` | `/api/calcular` | Calcula `{ "menu": "arroz, frango" }` sem guardar |
+| `GET` | `/api/refeicoes` | Lista refeições |
+| `GET` | `/api/refeicoes/:id` | Uma refeição |
+| `POST` | `/api/refeicoes` | Cria (201) |
+| `PUT` | `/api/refeicoes/:id` | Atualiza |
+| `DELETE` | `/api/refeicoes/:id` | Apaga |
+
+As rotas antigas `/refeicoes...` continuam como alias.
 
 ```bash
-# Development (with hot reload)
-npm run dev
-
-# Production
-npm start
-```
-
-The API will be available at `http://localhost:3000`. Override the port with the `PORT` environment variable:
-
-```bash
-PORT=8080 npm start
-```
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/refeicoes` | List all meals |
-| `GET` | `/refeicoes/:id` | Get a meal by ID |
-| `POST` | `/refeicoes` | Create a new meal |
-| `PUT` | `/refeicoes/:id` | Update a meal |
-| `DELETE` | `/refeicoes/:id` | Delete a meal |
-
-### Create Meal
-
-```bash
-curl -X POST http://localhost:3000/refeicoes \
+curl -X POST http://localhost:3000/api/refeicoes \
   -H "Content-Type: application/json" \
-  -d '{
-    "dia": "Segunda",
-    "tipo": "Almoco",
-    "menu": "Arroz, Feijao, Frango, Salada",
-    "horario": "12:00"
-  }'
+  -d '{"dia":"Segunda","tipo":"Almoço","menu":"Arroz, Feijao, Frango, Salada","horario":"12:00"}'
+# 201 → { "id": 1, ..., "calorias": 470, "custo": 2 }
 ```
 
-**Response (201):**
+Erros: `400` validação (campos obrigatórios, `horario` HH:MM, id inteiro),
+`404` não encontrada, `422` alimento fora da base (com `desconhecidos`).
 
-```json
-{
-  "id": 1,
-  "dia": "Segunda",
-  "tipo": "Almoco",
-  "menu": "Arroz, Feijao, Frango, Salada",
-  "calorias": 470,
-  "custo": 2.0,
-  "horario": "12:00"
-}
+Segurança: CORS fechado por omissão (mesma origem); para abrir a outra
+origem, `CORS_ORIGIN=https://exemplo.pt`. Sem autenticação — pensado para
+uso local/pessoal, não expor à internet sem uma camada de acesso à frente.
+
+## Publicar a versão web (Vercel, gratuito)
+
+`vercel.json` já está pronto: o build gera os ícones e copia
+`alimentos.json` para `public/`; o output é só `public/` (estático, modo
+local). Importar o repo na Vercel ou fazer deploy por ficheiros.
+A API completa continua a correr onde houver Node (local/VM).
+
+## Testes
+
+```bash
+npm test   # node:test — cálculo, validação e CRUD da API (SQLite em memória)
 ```
 
-### Data Model
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | INTEGER | Auto-incremented primary key |
-| `dia` | TEXT | Day of the week |
-| `tipo` | TEXT | Meal type (Cafe, Almoco, Jantar...) |
-| `menu` | TEXT | Comma-separated food items |
-| `calorias` | REAL | Total calories (auto-calculated) |
-| `custo` | REAL | Total cost (auto-calculated) |
-| `horario` | TEXT | Optional schedule time |
-
-## How It Works
-
-The server reads nutritional data from `alimentos.json` and automatically calculates calories and total cost for each meal based on the comma-separated items in the `menu` field. Each food item must be defined in the JSON database.
-
-## Project Structure
+## Estrutura
 
 ```
 Cardapio/
-├── index.js           # API entry point and routes
-├── alimentos.json     # Food nutritional database
-├── database.db        # SQLite database (auto-created)
-├── package.json       # Dependencies and scripts
-└── .gitignore
+├── index.js               # arranque (porta)
+├── lib/app.js             # API Express + SQLite (node:sqlite)
+├── alimentos.json         # base (15 alimentos) — fonte única
+├── public/                # web + PWA
+│   ├── index.html, style.css, manifest.webmanifest, sw.js
+│   └── js/nutricao.js     # cálculo partilhado API/frontend
+│       js/app.js          # UI (modo API ou local, declarado)
+├── scripts/generate-icons.py
+└── tests/                 # nutricao.test.js, api.test.js
 ```
 
-## Contributing
+## Autor
 
-1. Fork the project
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit changes: `git commit -m 'feat: add new feature'`
-4. Push to the branch: `git push origin feature/my-feature`
-5. Open a Pull Request
+**Wellison Oliveira (mannowell)** — https://github.com/mannowell
 
-## Author
+## Licença
 
-**Wellison Oliveira (mannowell)**
-
-[![GitHub](https://img.shields.io/badge/GitHub-mannowell-181717?style=flat-square&logo=github)](https://github.com/mannowell)
-[![Upwork](https://img.shields.io/badge/Upwork-Wellison%20Oliveira-6FDA44?style=flat-square&logo=upwork)](https://www.upwork.com/freelancers/mannowell)
-[![Portfolio](https://img.shields.io/badge/Portfolio-mannowell.github.io-FF6B35?style=flat-square)](https://mannowell.github.io)
-
-## License
-
-MIT
+MIT — ver [LICENSE](LICENSE).

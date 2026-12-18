@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cardápio — planeamento de refeições</title>
+  <meta name="description" content="Monta refeições e vê calorias e custo estimados a partir de uma base pequena de alimentos.">
+  <meta name="theme-color" content="#1e7d46">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🍽️ Cardápio</h1>
+    <p class="sub">Monta a refeição, vê calorias e custo estimados.</p>
+    <p id="modo" class="modo" role="status">A verificar ligação à API…</p>
+  </header>
+
+  <main>
+    <section class="cartao" aria-labelledby="nova">
+      <h2 id="nova">Nova refeição</h2>
+      <form id="form">
+        <div class="linha">
+          <label>Dia
+            <select id="dia" required></select>
+          </label>
+          <label>Tipo
+            <select id="tipo" required></select>
+          </label>
+          <label>Horário (opcional)
+            <input id="horario" type="time">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Alimentos (porções)</legend>
+          <p class="nota" id="nota-base"></p>
+          <div id="alimentos" class="grade"></div>
+        </fieldset>
+
+        <p id="total" class="total" aria-live="polite"></p>
+        <p id="erro" class="erro" role="alert" hidden></p>
+        <button type="submit" class="primario">Guardar refeição</button>
+      </form>
+    </section>
+
+    <section class="cartao" aria-labelledby="lista-titulo">
+      <h2 id="lista-titulo">Refeições guardadas</h2>
+      <p id="resumo" class="nota"></p>
+      <ul id="lista" class="lista"></ul>
+      <p id="vazio" class="nota">Ainda não há refeições guardadas.</p>
+    </section>
+
+    <footer>
+      <p>Valores por porção são <strong>estimativas do projeto original</strong>, sem fonte
+      nutricional citada — servem para planear, não são aconselhamento nutricional nem
+      preços reais de mercado.</p>
+    </footer>
+  </main>
+
+  <script src="js/nutricao.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,17 +1,62 @@
 {
-    "pão": { "calorias": 70, "custo": 0.1 },
-    "fiambre": { "calorias": 50, "custo": 0.2 },
-    "queijo": { "calorias": 80, "custo": 0.3 },
-    "iogurte": { "calorias": 60, "custo": 0.5 },
-    "cereais": { "calorias": 100, "custo": 0.2 },
-    "frutas": { "calorias": 50, "custo": 0.3 },
-    "café": { "calorias": 5, "custo": 0.1 },
-    "ovo": { "calorias": 70, "custo": 0.15 },
-    "carne moída": { "calorias": 250, "custo": 1.5 },
-    "frango": { "calorias": 200, "custo": 1.0 },
-    "arroz": { "calorias": 130, "custo": 0.2 },
-    "feijão": { "calorias": 120, "custo": 0.3 },
-    "salada": { "calorias": 20, "custo": 0.5 },
-    "tortilha": { "calorias": 150, "custo": 0.4 },
-    "hambúrguer": { "calorias": 300, "custo": 1.2 }
+  "pão": {
+    "calorias": 70,
+    "custo": 0.1
+  },
+  "fiambre": {
+    "calorias": 50,
+    "custo": 0.2
+  },
+  "queijo": {
+    "calorias": 80,
+    "custo": 0.3
+  },
+  "iogurte": {
+    "calorias": 60,
+    "custo": 0.5
+  },
+  "cereais": {
+    "calorias": 100,
+    "custo": 0.2
+  },
+  "frutas": {
+    "calorias": 50,
+    "custo": 0.3
+  },
+  "café": {
+    "calorias": 5,
+    "custo": 0.1
+  },
+  "ovo": {
+    "calorias": 70,
+    "custo": 0.15
+  },
+  "carne moída": {
+    "calorias": 250,
+    "custo": 1.5
+  },
+  "frango": {
+    "calorias": 200,
+    "custo": 1.0
+  },
+  "arroz": {
+    "calorias": 130,
+    "custo": 0.2
+  },
+  "feijão": {
+    "calorias": 120,
+    "custo": 0.3
+  },
+  "salada": {
+    "calorias": 20,
+    "custo": 0.5
+  },
+  "tortilha": {
+    "calorias": 150,
+    "custo": 0.4
+  },
+  "hambúrguer": {
+    "calorias": 300,
+    "custo": 1.2
   }
+}
