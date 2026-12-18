@@ -1,3 +1,10 @@
 node_modules/
-database.db
+*.db
+*.db-journal
 .env
+.env.*
+!.env.example
+# Gerados no build (scripts/generate-icons.py e cópia da base)
+public/icons/*.png
+public/alimentos.json
+.DS_Store
